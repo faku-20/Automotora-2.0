@@ -38,7 +38,7 @@ require __DIR__ . "/../layouts/header.php";
         <p>Revisá tus datos personales y seguridad.</p><span class="card-link">Administrar cuenta</span>
     </a>
     <form
-    class="action-card"
+    class="action-card action-card-default-buyer"
     action="index.php?ruta=usuario-default-cargar"
     method="POST"
 >
