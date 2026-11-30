@@ -30,6 +30,7 @@ $rutas = [
   "auto-modificar" => [["GET", "POST"], [$administrador, "modificarAuto"]],
   "auto-eliminar" => ["POST", [$administrador, "eliminarAuto"]],
   "financiacion" => [["GET", "POST"], [$administrador, "configurarFinanciacion"]],
+  "usuario-default-cargar" => ["POST", [$administrador, "cargarUsuarioXDefecto"]],
   "comprador" => ["GET", [$comprador, "panel"]],
   "catalogo" => ["GET", [$comprador, "catalogo"]],
   "simular-compra" => [["GET", "POST"], [$comprador, "simularCompra"]],

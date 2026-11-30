@@ -1,8 +1,14 @@
 <?php
+
 /**
  * Variable provista por AdministradorController::panel() para el formulario de cierre de sesión.
  * La anotación aclara al IDE el alcance compartido entre el controlador y esta vista requerida.
  * @var string $csrfLogout
+ */
+/**
+ * @var string $csrfLogout
+ * @var string $csrfUsuarioDefecto
+ * @var string $mensaje
  */
 $tituloPagina = "Panel de administración";
 $seccionActual = "admin";
@@ -31,5 +37,34 @@ require __DIR__ . "/../layouts/header.php";
         <h2>Mi perfil</h2>
         <p>Revisá tus datos personales y seguridad.</p><span class="card-link">Administrar cuenta</span>
     </a>
+    <form
+    class="action-card"
+    action="index.php?ruta=usuario-default-cargar"
+    method="POST"
+>
+    <input
+        type="hidden"
+        name="csrf_token"
+        value="<?= htmlspecialchars($csrfUsuarioDefecto, ENT_QUOTES, 'UTF-8') ?>"
+    >
+
+    <span class="card-index">05</span>
+
+    <h2>Comprador predeterminado</h2>
+
+    <p>
+        Registrá un comprador de prueba si todavía
+        no existe en la base de datos.
+    </p>
+
+    <button class="button button-primary" type="submit">
+        Cargar comprador
+    </button>
+</form>
 </section>
+<?php if (!empty($mensaje)): ?>
+    <p role="status">
+        <?= htmlspecialchars($mensaje, ENT_QUOTES, 'UTF-8') ?>
+    </p>
+<?php endif; ?>
 <?php require __DIR__ . "/../layouts/footer.php"; ?>

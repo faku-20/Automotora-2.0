@@ -85,5 +85,40 @@ class Usuario
         return $resultado;
     }
 
-    
+    public function crearUserXDefecto()
+    {
+        $usuario = "Comprador_x_defecto";
+
+        // Primero comprobamos si el usuario existe
+        $sql = "SELECT id FROM usuarios WHERE usuario = ?";
+        $consulta = $this->conexion->prepare($sql);
+        $consulta->bind_param("s", $usuario);
+        $consulta->execute();
+
+        $resultado = $consulta->get_result();
+
+        if ($resultado->num_rows > 0) {
+            $consulta->close();
+            return "El usuario ya existe";
+        }
+
+        $consulta->close();
+
+        // Si no existe, lo creamos
+        $nombre = "Comprador";
+        $apellido = "por defecto";
+        $tipo = "comprador";
+        $clave = password_hash("UsuarioXDefecto123!", PASSWORD_DEFAULT);
+
+        $sql = "INSERT INTO usuarios
+            (usuario, password, nombre, apellido, tipo_usuario)
+            VALUES (?, ?, ?, ?, ?)";
+
+        $consulta = $this->conexion->prepare($sql);
+        $consulta->bind_param("sssss", $usuario, $clave, $nombre, $apellido, $tipo);
+        $consulta->execute();
+        $consulta->close();
+
+        return "El usuario fue creado correctamente";
+    }
 }

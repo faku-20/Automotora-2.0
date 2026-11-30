@@ -3,13 +3,20 @@
 require_once __DIR__ . "/Utilidades.php";
 require_once __DIR__ . "/../models/Auto.php";
 require_once __DIR__ . "/../models/Financiacion.php";
+require_once __DIR__ . "/../models/Usuario.php";
 
 class AdministradorController
 {
     public function panel(): void
     {
         requiereRol("administrador");
+
         $csrfLogout = tokenCsrf("csrf_logout");
+        $csrfUsuarioDefecto = tokenCsrf("csrf_usuario_defecto");
+
+        $mensaje = App::obtener(App::MENSAJE, "");
+        App::eliminar(App::MENSAJE);
+
         require __DIR__ . "/../views/administrador/principal.php";
     }
 
@@ -192,7 +199,12 @@ class AdministradorController
         return [$marca, $modelo, (int) $anio, $color, (int) $kilometros, (float) $precio];
     }
 
-    public function cargarUsuarioXDefecto(){
-        
+    public function cargarUsuarioXDefecto(): void
+    {
+        requiereRol("Administrador");
+        $usuario = new Usuario();
+        $mensaje = $usuario->crearUserXDefecto();
+        App::guardar(App::MENSAJE, $mensaje);
+        redirigir("admin");
     }
 }
