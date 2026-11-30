@@ -1,4 +1,3 @@
-
 <?php
 
 require_once __DIR__ . "/Utilidades.php";
@@ -80,7 +79,7 @@ class UsuarioController
         $error = App::obtener(App::ERROR_LOGIN, "");
         App::eliminar(App::ERROR_LOGIN);
         $csrfToken = tokenCsrf("csrf_login");
-        require __DIR__ . "/../views/usuarios/inicio.php";
+        require __DIR__ . "/../views/usuarios/login.php";
     }
 
     public function cerrarSesion(): void

@@ -75,7 +75,7 @@ class CompradorController
                 $error = "Ingresá una entrega inicial válida.";
             } elseif (
                 !is_scalar($cuotasIngresadas) || !ctype_digit((string) $cuotasIngresadas)
-                || (int) $cuotasIngresadas < 1 || (int) $cuotasIngresadas > ($metodoPago === "tarjeta" ? 12 : 100)
+                || (int) $cuotasIngresadas < 1 || (int) $cuotasIngresadas > ($metodoPago === "tarjeta" ? CUOTAS_MAX_TARJETA : CUOTAS_MAX_PRESTAMO)
             ) {
                 $error = "La cantidad de cuotas no es válida para el método seleccionado.";
             } else {

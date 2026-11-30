@@ -60,7 +60,7 @@ require __DIR__ . "/../layouts/header.php";
                         <option value="prestamo" <?= $metodoPago === "prestamo" ? "selected" : "" ?>>Préstamo de la automotora (hasta 100 cuotas)</option>
                     </select></div>
                 <div class="field-group"><label for="entrega">Entrega inicial</label><input type="number" name="entrega" id="entrega" min="0" max="<?= htmlspecialchars((string) $precio, ENT_QUOTES, "UTF-8") ?>" step="0.01" value="<?= htmlspecialchars(is_scalar($entregaIngresada) ? (string) $entregaIngresada : "", ENT_QUOTES, "UTF-8") ?>" required></div>
-                <div class="field-group"><label for="cuotas">Cantidad de cuotas</label><input type="number" name="cuotas" id="cuotas" min="1" max="<?= $metodoPago === "tarjeta" ? 12 : 100 ?>" value="<?= htmlspecialchars(is_scalar($cuotasIngresadas) ? (string) $cuotasIngresadas : "", ENT_QUOTES, "UTF-8") ?>" required></div>
+                <div class="field-group"><label for="cuotas">Cantidad de cuotas</label><input type="number" name="cuotas" id="cuotas" min="1" max="<?= $metodoPago === "tarjeta" ? CUOTAS_MAX_TARJETA : CUOTAS_MAX_PRESTAMO ?>" value="<?= htmlspecialchars(is_scalar($cuotasIngresadas) ? (string) $cuotasIngresadas : "", ENT_QUOTES, "UTF-8") ?>" required></div>
                 <p id="informacion_financiacion" class="form-help field-full"></p>
                 <div class="form-actions field-full"><button class="button button-primary" type="submit">Calcular simulación</button></div>
             </form>

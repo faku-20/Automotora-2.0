@@ -43,6 +43,7 @@ class AdministradorController
         $auto = new Auto();
         $error = "";
         $csrfToken = tokenCsrf("csrf_autos");
+        $administrador_id = App::obtener(App::USUARIO_ID);
 
         if ($_SERVER["REQUEST_METHOD"] === "POST") {
             if (!csrfValido("csrf_autos", $_POST["csrf_token"] ?? null)) {
@@ -51,7 +52,7 @@ class AdministradorController
                 $datos = $this->validarDatosAuto($_POST);
                 if (is_string($datos)) {
                     $error = $datos;
-                } elseif ($auto->cargarAuto(...$datos)) {
+                } elseif ($auto->cargarAuto($administrador_id, ...$datos)) {
                     App::eliminar(App::AUTOS);
                     App::guardar(App::MENSAJE, "El automóvil fue cargado correctamente.");
                     redirigir("autos");
@@ -144,7 +145,7 @@ class AdministradorController
         $mensaje = "";
         $error = "";
         $csrfToken = tokenCsrf("csrf_financiacion");
-
+        $administrador_id = App::obtener(App::USUARIO_ID);
         if ($_SERVER["REQUEST_METHOD"] === "POST") {
             $tasa = $_POST["tasa"] ?? null;
             if (!csrfValido("csrf_financiacion", $_POST["csrf_token"] ?? null)) {
@@ -154,7 +155,7 @@ class AdministradorController
                 || (float) $tasa < 0 || (float) $tasa > 100
             ) {
                 $error = "Ingresá una tasa entre 0 y 100.";
-            } elseif ($financiacion->modificarTasa((float) $tasa)) {
+            } elseif ($financiacion->modificarTasa($administrador_id, (float) $tasa)) {
                 $mensaje = "Tasa actualizada correctamente.";
             } else {
                 $error = "No se pudo actualizar la tasa.";
@@ -201,7 +202,7 @@ class AdministradorController
 
     public function cargarUsuarioXDefecto(): void
     {
-        requiereRol("Administrador");
+        requiereRol("administrador");
         $usuario = new Usuario();
         $mensaje = $usuario->crearUserXDefecto();
         App::guardar(App::MENSAJE, $mensaje);

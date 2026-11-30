@@ -21,18 +21,20 @@ class Auto
         //obtengo todos los resultados con get_result
         $resultado = $consulta->get_result();
         // Recupero todas las filas como un arreglo de arreglos asociativos con fetch_all
-        $datos = $resultado->fetch_all(MYSQLI_ASSOC);
-
+        $datos = [];
+        while ($fila = $resultado->fetch_assoc()) {
+            $datos[] = $fila;
+        }
         $consulta->close();
 
         return $datos;
     }
 
-    public function cargarAuto($marca, $modelo, $anio, $color, $kilometros, $precio)
+    public function cargarAuto($administrador_id, $marca, $modelo, $anio, $color, $kilometros, $precio)
     {
-        $sql = "INSERT INTO autos (marca, modelo, anio, color, kilometros, precio) VALUES (?, ?, ?, ?, ?, ?)";
+        $sql = "INSERT INTO autos (administrador_id, marca, modelo, anio, color, kilometros, precio) VALUES (?, ?, ?, ?, ?, ?, ?)";
         $consulta = $this->conexion->prepare($sql);
-        $consulta->bind_param("ssisid", $marca, $modelo, $anio, $color, $kilometros, $precio);
+        $consulta->bind_param("issisid", $administrador_id, $marca, $modelo, $anio, $color, $kilometros, $precio);
         $resultado = $consulta->execute();
         $consulta->close();
         return $resultado;

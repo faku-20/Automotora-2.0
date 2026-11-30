@@ -8,6 +8,7 @@ class ContactoController
     public function formulario(): void
     {
         requiereRol("comprador");
+        $csrfLogout = tokenCsrf("csrf_logout");
 
         $contactoEnviado = App::obtener("contacto_enviado", false) === true;
         App::eliminar("contacto_enviado");
@@ -32,6 +33,8 @@ class ContactoController
     public function enviar(): void
     {
         requiereRol("comprador");
+        $csrfLogout = tokenCsrf("csrf_logout");
+        $contactoEnviado = false;
 
         if ($_SERVER["REQUEST_METHOD"] !== "POST") {
             http_response_code(405);

@@ -1,4 +1,4 @@
-﻿<?php
+<?php
 
 require_once __DIR__ . '/Conexion.php';
 
@@ -15,8 +15,7 @@ class Financiacion
     public function obtenerTasa()
     {
         $sql = "SELECT tasa_interes_mensual
-                FROM configuracion_financiacion
-                WHERE id = 1";
+                FROM vista_tasa_vigente";
 
         $consulta = $this->conexion->prepare($sql);
         if (!$consulta || !$consulta->execute()) {
@@ -34,15 +33,15 @@ class Financiacion
         return null;
     }
 
-    public function modificarTasa($tasa)
+    public function modificarTasa($administrador_id, $tasa)
     {
         if (!is_numeric($tasa) || $tasa < 0 || $tasa > 100) {
             return false;
         }
 
-        $sql = "UPDATE configuracion_financiacion
-                SET tasa_interes_mensual = ?
-                WHERE id = 1";
+        $sql = "INSERT INTO configuracion_financiacion
+                (administrador_id, tasa_interes_mensual)
+                VALUES (?, ?)";
 
         $stmt = $this->conexion->prepare($sql);
 
@@ -50,7 +49,7 @@ class Financiacion
             return false;
         }
 
-        $stmt->bind_param("d", $tasa);
+        $stmt->bind_param("id", $administrador_id, $tasa);
 
         $resultado = $stmt->execute();
         $stmt->close();

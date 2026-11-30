@@ -58,6 +58,6 @@ class PerfilController
         }
 
         $volverRuta = $rol === "administrador" ? "admin" : "comprador";
-        require __DIR__ . "/../views/usuarios/miPerfil.php";
+        require __DIR__ . "/../views/usuarios/modificarPerfil.php";
     }
 }

@@ -52,7 +52,7 @@ require __DIR__ . "/../layouts/header.php";
                             <td class="price-cell">$<?= htmlspecialchars((string) $autito["precio"], ENT_QUOTES, "UTF-8") ?></td>
                             <td>
                                 <div class="table-actions"><a class="button button-small button-secondary" href="index.php?ruta=auto-modificar&amp;id=<?= (int) $autito["id"] ?>">Modificar</a>
-                                    <form action="index.php?ruta=auto-eliminar" method="POST" data-confirm-delete><input type="hidden" name="csrf_token" value="<?= htmlspecialchars($csrfToken, ENT_QUOTES, "UTF-8") ?>"><input type="hidden" name="id" value="<?= (int) $autito["id"] ?>"><button class="button button-small button-danger" type="submit">Eliminar</button></form>
+                                <?php require __DIR__ . "/eliminarAuto.php"; ?>
                                 </div>
                             </td>
                         </tr>

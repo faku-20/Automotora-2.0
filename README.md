@@ -6,9 +6,9 @@ Aplicación de gestión de automotora desarrollada con PHP puro, MySQLi, HTML y 
 
 Mantener el archivo `.env` existente con la configuración local de MariaDB y ejecutar desde la raíz del proyecto:
 
-```bash
+​```bash
 php -S localhost:3000 -t public
-```
+​```
 
 Abrir <http://localhost:3000>. No se debe acceder directamente a archivos de `controllers`, `models` o `views`.
 
@@ -50,11 +50,8 @@ El listado de administración sincroniza `$_SESSION["autos"]` desde MariaDB y la
 
 La opción **Contactar al vendedor** aparece después de realizar una simulación de compra. El formulario se abre en una nueva pantalla del sistema y envía la solicitud a un inbox de Mailtrap Email Testing. Es una integración ficticia: no se envía correo a un vendedor real.
 
-1. Instalar las dependencias desde la raíz del proyecto:
-
-   ```bash
-   composer install
-   ```
+1. Las dependencias (PHPMailer) ya vienen incluidas en la carpeta `vendor/`.
+   Si faltara, ejecutar `composer install` desde la raíz del proyecto.
 
 2. Crear el archivo `.env` a partir de `.env.example` y completar los datos de la base de datos y las credenciales SMTP del inbox de Mailtrap:
 
@@ -68,6 +65,33 @@ La opción **Contactar al vendedor** aparece después de realizar una simulació
    MAIL_TO_ADDRESS=automotora@prueba.local
    ```
 
-3. No subir `.env` ni la carpeta `vendor/` al repositorio. `.env.example` contiene únicamente nombres de variables y valores de ejemplo.
+3. No subir `.env` a ningún repositorio. `.env.example` contiene únicamente
+   nombres de variables y valores de ejemplo.
 
-La ruta `contacto` muestra el formulario y `contacto-enviar` procesa el envío. Ambas rutas están protegidas para usuarios con rol `comprador`; el envío utiliza POST y token CSRF. Los datos de la simulación se conservan en la sesión y se incluyen en el correo.
+## Puesta en marcha
+
+1. Importar `database/automotora.sql` en MariaDB/MySQL.
+2. Copiar `.env.example` a `.env` y completar los datos de la base
+   (y las credenciales SMTP de Mailtrap si se quiere probar el contacto).
+3. Desde la raíz del proyecto: `php -S localhost:3000 -t public`
+4. Abrir http://localhost:3000/index.php
+
+## Usuarios de prueba
+
+| Tipo | Usuario | Contraseña |
+|---|---|---|
+| Administrador | admin01 ... admin10 | AdminDemo2026! |
+| Comprador | comprador01 ... | CompraDemo2026! |
+
+## Arreglos y sesiones
+
+El listado del administrador carga los autos desde la base de datos en un
+arreglo guardado en `$_SESSION["autos"]` y lo recorre con `foreach`.
+
+## Requisitos de la letra
+
+- **Sesiones:** `app/App.php` y `controllers/Utilidades.php`.
+- **Arreglos:** `$_SESSION["autos"]` en `AdministradorController::listarAutos()`.
+- **Ciclos:** `foreach` en las vistas, `while` en `models/Auto.php`, `for` en `cargarAuto.php` y `modificarAuto.php`.
+- **Clases y objetos:** `models/` y `controllers/`.
+- **Validaciones:** en PHP (controladores) y en HTML5/JS (formularios y `script.js`).
