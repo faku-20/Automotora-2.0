@@ -544,25 +544,6 @@ LIMIT 5
 ;
 SET time_zone = @old_tz;
 
--- SEGURIDAD DCL (solo laboratorio; revisar cuentas preexistentes)
-CREATE USER IF NOT EXISTS 'automotora_admin'@'localhost' IDENTIFIED BY 'CambiarDemo_1!2026';
-CREATE USER IF NOT EXISTS 'automotora_comprador'@'localhost' IDENTIFIED BY 'CambiarDemo_2!2026';
-CREATE USER IF NOT EXISTS 'admin05'@'192.168.50.35' IDENTIFIED BY 'CambiarDemo_3!2026';
-GRANT SELECT, INSERT, UPDATE, DELETE ON automotora.autos TO 'automotora_admin'@'localhost';
-GRANT SELECT, INSERT ON automotora.usuarios TO 'automotora_admin'@'localhost';
-GRANT SELECT, INSERT ON automotora.configuracion_financiacion TO 'automotora_admin'@'localhost';
-GRANT SELECT ON automotora.simulaciones TO 'automotora_admin'@'localhost';
-GRANT SELECT ON automotora.vista_top5_autos TO 'automotora_admin'@'localhost';
-GRANT SELECT ON automotora.vista_catalogo_autos TO 'automotora_comprador'@'localhost';
-GRANT SELECT ON automotora.vista_tasa_vigente TO 'automotora_comprador'@'localhost';
-GRANT INSERT ON automotora.simulaciones TO 'automotora_comprador'@'localhost';
-GRANT UPDATE ON automotora.autos TO 'automotora_comprador'@'localhost';
-REVOKE UPDATE ON automotora.autos FROM 'automotora_comprador'@'localhost';
-GRANT UPDATE ON automotora.usuarios TO 'admin05'@'192.168.50.35';
-FLUSH PRIVILEGES;
-SHOW GRANTS FOR 'automotora_admin'@'localhost';
-SHOW GRANTS FOR 'automotora_comprador'@'localhost';
-SHOW GRANTS FOR 'admin05'@'192.168.50.35';
 
 -- VERIFICACIONES
 SELECT 'usuarios' AS tabla, COUNT(*) AS registros FROM usuarios
@@ -628,8 +609,6 @@ SELECT * FROM vista_top5_autos ORDER BY cantidad_simulaciones DESC,id ASC;
 -- Equipo 5 — Gaga-group: Tres compradores que menos gastaron
 SELECT u.id,u.nombre,u.apellido,COUNT(*) AS cantidad_simulaciones,SUM(s.precio_auto) AS total_simulado FROM usuarios u INNER JOIN simulaciones s ON u.id=s.comprador_id WHERE u.tipo_usuario='comprador' GROUP BY u.id,u.nombre,u.apellido ORDER BY total_simulado ASC,u.id ASC LIMIT 3;
 
--- Equipo 5 — Gaga-group: Permiso UPDATE para admin05 desde IP específica
-SHOW GRANTS FOR 'admin05'@'192.168.50.35';
 
 -- Equipo 5 — Gaga-group: Autos azules mediante FULLTEXT
 SELECT id,marca,modelo,color,precio FROM autos WHERE MATCH(color) AGAINST('azul' IN NATURAL LANGUAGE MODE);

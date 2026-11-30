@@ -1,30 +1,49 @@
 # Automotora-2.0
 
-Aplicación de gestión de automotora desarrollada con PHP puro, MySQLi, HTML y JavaScript. Usa sesiones, roles, consultas preparadas, `password_hash()`, `password_verify()` y tokens CSRF.
+Aplicación de gestión de automotora desarrollada con PHP puro, MySQLi, HTML, CSS y JavaScript. Usa sesiones, roles, consultas preparadas, `password_hash()`, `password_verify()` y tokens CSRF.
 
-## Ejecución
+## Requisitos
 
-Mantener el archivo `.env` existente con la configuración local de MariaDB y ejecutar desde la raíz del proyecto:
+- PHP 8.1 o superior con las extensiones `mysqli` y `mbstring` activas.
+- MariaDB / MySQL.
+- Las dependencias (PHPMailer) ya vienen incluidas en la carpeta `vendor/`. Si faltara, ejecutar `composer install` desde la raíz del proyecto.
 
-​```bash
-php -S localhost:3000 -t public
-​```
+## Puesta en marcha
 
-Abrir <http://localhost:3000>. No se debe acceder directamente a archivos de `controllers`, `models` o `views`.
+1. Importar `database/automotora.sql` en MariaDB/MySQL (el script crea la base `automotora`; ejecutarlo sobre una base vacía).
+2. Copiar `.env.example` a `.env` y completar los datos de la base de datos (`DB_HOST`, `DB_USER`, `DB_PASSWORD`, `DB_NAME`, `DB_PORT`).
+3. Desde la raíz del proyecto:
+
+   ```bash
+   php -S localhost:3000 -t public
+   ```
+
+4. Abrir <http://localhost:3000>.
+
+No se debe acceder directamente a archivos de `controllers`, `models` o `views`.
+
+## Usuarios de prueba
+
+| Tipo | Usuario | Contraseña |
+|---|---|---|
+| Administrador | admin01 ... admin10 | AdminDemo2026! |
+| Comprador | comprador01 en adelante | CompraDemo2026! |
+
+El panel del administrador incluye un botón para crear el comprador `Comprador_x_defecto` (contraseña `UsuarioXDefecto123!`).
 
 ## Estructura
 
 ```
+app/          Estado compartido (App.php: claves de sesión) y constantes (config.php)
+controllers/  Casos de uso (usuarios, administrador, comprador, perfil, contacto)
+models/       Acceso a la base de datos mediante MySQLi
+views/        HTML de cada pantalla (administrador, comprador, usuarios, layouts)
 public/       Único directorio web: index.php, css/ y js/
-controllers/  Router y casos de uso (usuarios, administrador, comprador y perfil)
-models/       Acceso a MariaDB mediante MySQLi
-views/        HTML de cada pantalla
-database/     Script de estructura/datos de referencia
+database/     Script SQL de estructura y datos de prueba
 scripts/      Utilidades de desarrollo
-app/          Estado compartido de la aplicación (sesión y sus claves)
 ```
 
-`public/index.php` es el único punto de entrada HTTP. El parámetro `ruta` se valida contra una lista cerrada; las escrituras sólo aceptan POST.
+`public/index.php` es el único punto de entrada HTTP. El parámetro `ruta` se valida contra una lista cerrada y las escrituras sólo aceptan POST.
 
 ## Rutas
 
@@ -36,57 +55,24 @@ app/          Estado compartido de la aplicación (sesión y sus claves)
 | `?ruta=autos` | GET | Listado de administración |
 | `?ruta=auto-cargar` | GET, POST | Alta de automóviles |
 | `?ruta=auto-modificar&id=N` | GET, POST | Edición de automóvil |
-| `?ruta=auto-eliminar` | POST | Baja de automóvil |
-| `?ruta=financiacion` | GET, POST | Configuración de tasa |
+| `?ruta=auto-eliminar` | POST | Baja de automóvil (con confirmación en JavaScript) |
+| `?ruta=financiacion` | GET, POST | Configuración de la tasa de interés |
 | `?ruta=catalogo` | GET | Catálogo del comprador |
 | `?ruta=simular-compra&id=N` | GET, POST | Simulación de financiación |
 | `?ruta=contacto` | GET | Formulario de contacto posterior a la simulación |
 | `?ruta=contacto-enviar` | POST | Validación y envío de la solicitud a Mailtrap |
 | `?ruta=perfil` | GET, POST | Perfil y cambio opcional de contraseña |
 
-El listado de administración sincroniza `$_SESSION["autos"]` desde MariaDB y la vista lo recorre con `foreach`.
+## Funcionamiento general
 
-## Configuración de correo de prueba (Mailtrap)
-
-La opción **Contactar al vendedor** aparece después de realizar una simulación de compra. El formulario se abre en una nueva pantalla del sistema y envía la solicitud a un inbox de Mailtrap Email Testing. Es una integración ficticia: no se envía correo a un vendedor real.
-
-1. Las dependencias (PHPMailer) ya vienen incluidas en la carpeta `vendor/`.
-   Si faltara, ejecutar `composer install` desde la raíz del proyecto.
-
-2. Crear el archivo `.env` a partir de `.env.example` y completar los datos de la base de datos y las credenciales SMTP del inbox de Mailtrap:
-
-   ```ini
-   MAIL_HOST=sandbox.smtp.mailtrap.io
-   MAIL_PORT=2525
-   MAIL_USERNAME=usuario_smtp
-   MAIL_PASSWORD=clave_smtp
-   MAIL_FROM_ADDRESS=pruebas@automotora.local
-   MAIL_FROM_NAME="Automotora 2.0"
-   MAIL_TO_ADDRESS=automotora@prueba.local
-   ```
-
-3. No subir `.env` a ningún repositorio. `.env.example` contiene únicamente
-   nombres de variables y valores de ejemplo.
-
-## Puesta en marcha
-
-1. Importar `database/automotora.sql` en MariaDB/MySQL.
-2. Copiar `.env.example` a `.env` y completar los datos de la base
-   (y las credenciales SMTP de Mailtrap si se quiere probar el contacto).
-3. Desde la raíz del proyecto: `php -S localhost:3000 -t public`
-4. Abrir http://localhost:3000/index.php
-
-## Usuarios de prueba
-
-| Tipo | Usuario | Contraseña |
-|---|---|---|
-| Administrador | admin01 ... admin10 | AdminDemo2026! |
-| Comprador | comprador01 ... | CompraDemo2026! |
+- **Administrador:** carga, lista, modifica y elimina vehículos, y configura la tasa de interés mensual de los préstamos.
+- **Comprador:** consulta el catálogo, simula la compra (entrega inicial y cantidad de cuotas, con tarjeta hasta 12 cuotas sin interés o préstamo hasta 100 cuotas) y puede contactar a la automotora.
+- **Ambos:** pueden modificar su nombre, apellido y contraseña.
+- **Restricciones:** sin sesión no se accede a páginas privadas, y cada rol sólo accede a sus propias funciones.
 
 ## Arreglos y sesiones
 
-El listado del administrador carga los autos desde la base de datos en un
-arreglo guardado en `$_SESSION["autos"]` y lo recorre con `foreach`.
+El listado del administrador carga los autos desde la base de datos en un arreglo guardado en `$_SESSION["autos"]` y lo recorre con `foreach`. Cada alta, modificación o baja invalida ese arreglo y se vuelve a sincronizar con la base.
 
 ## Requisitos de la letra
 
@@ -94,4 +80,20 @@ arreglo guardado en `$_SESSION["autos"]` y lo recorre con `foreach`.
 - **Arreglos:** `$_SESSION["autos"]` en `AdministradorController::listarAutos()`.
 - **Ciclos:** `foreach` en las vistas, `while` en `models/Auto.php`, `for` en `cargarAuto.php` y `modificarAuto.php`.
 - **Clases y objetos:** `models/` y `controllers/`.
-- **Validaciones:** en PHP (controladores) y en HTML5/JS (formularios y `script.js`).
+- **Validaciones:** en PHP (controladores) y en HTML5/JavaScript (formularios y `script.js`).
+
+## Configuración de correo de prueba (Mailtrap)
+
+La opción **Contactar al vendedor** aparece después de realizar una simulación. Envía la solicitud a un inbox de Mailtrap Email Testing; es una integración de prueba y no contacta a un vendedor real. Para probarla, completar en `.env` las credenciales SMTP del inbox:
+
+```ini
+MAIL_HOST=sandbox.smtp.mailtrap.io
+MAIL_PORT=2525
+MAIL_USERNAME=usuario_smtp
+MAIL_PASSWORD=clave_smtp
+MAIL_FROM_ADDRESS=pruebas@automotora.local
+MAIL_FROM_NAME="Automotora 2.0"
+MAIL_TO_ADDRESS=automotora@prueba.local
+```
+
+Sin esas credenciales el resto de la aplicación funciona igual y el formulario de contacto muestra un mensaje de error. No subir `.env` a ningún repositorio.
