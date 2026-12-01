@@ -9,6 +9,7 @@
  */
 $tituloPagina = "Catálogo";
 $seccionActual = "catalogo";
+$hayFiltrosActivos = $filtros['q'] !== '' || $filtros['marca'] !== '' || $filtros['anio_min'] !== 0 || $filtros['orden'] !== 'recientes';
 require __DIR__ . "/../layouts/header.php";
 ?>
 <section class="page-heading catalog-heading">
@@ -54,15 +55,21 @@ require __DIR__ . "/../layouts/header.php";
         </select>
     </div>
     <button class="button button-primary" type="submit">Aplicar</button>
-    <?php if ($filtros['q'] !== '' || $filtros['marca'] !== '' || $filtros['anio_min'] !== 0 || $filtros['orden'] !== 'recientes'): ?>
+    <?php if ($hayFiltrosActivos): ?>
         <a class="button button-secondary" href="index.php?ruta=catalogo">Restablecer</a>
     <?php endif; ?>
 </form>
 </details>
 <?php if (empty($autos)): ?>
     <section class="empty-state content-card">
-        <h2>No hay vehículos disponibles</h2>
-        <p>Volvé más tarde para conocer las nuevas incorporaciones.</p>
+        <?php if ($hayFiltrosActivos): ?>
+            <h2>No encontramos vehículos con esos filtros</h2>
+            <p>Probá ajustar la búsqueda o restablecer el catálogo completo.</p>
+            <a class="button button-secondary" href="index.php?ruta=catalogo">Restablecer filtros</a>
+        <?php else: ?>
+            <h2>No hay vehículos disponibles</h2>
+            <p>Volvé más tarde para conocer las nuevas incorporaciones.</p>
+        <?php endif; ?>
     </section>
 <?php else: ?>
     <p class="catalog-summary"><?= count($autos) ?> vehículo<?= count($autos) === 1 ? '' : 's' ?> disponible<?= count($autos) === 1 ? '' : 's' ?></p>

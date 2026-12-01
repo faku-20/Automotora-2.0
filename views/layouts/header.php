@@ -23,7 +23,8 @@ $rolNavegacion = App::obtener(App::USUARIO_ROL, "");
                 <span class="brand-mark" aria-hidden="true">A</span>
                 <span>Automotora <strong>2.0</strong></span>
             </a>
-            <nav class="primary-nav" aria-label="Navegación principal">
+            <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="navegacion-principal" data-nav-toggle>Menú</button>
+            <nav id="navegacion-principal" class="primary-nav" aria-label="Navegación principal" data-primary-nav>
                 <?php if ($rolNavegacion === "administrador"): ?>
                     <a class="<?= $seccionActual === "admin" ? "is-active" : "" ?>" href="index.php?ruta=admin">Resumen</a>
                     <a class="<?= in_array($seccionActual, ["autos", "auto-cargar", "auto-modificar"], true) ? "is-active" : "" ?>" href="index.php?ruta=autos">Vehículos</a>

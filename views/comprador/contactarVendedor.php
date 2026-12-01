@@ -17,7 +17,7 @@ require __DIR__ . "/../layouts/header.php";
         <a class="back-link" href="index.php?ruta=catalogo">Volver al catálogo</a>
         <p class="eyebrow">Solicitud de compra</p>
         <h1>Contactar al vendedor</h1>
-        <p>Dejanos tus datos y tu consulta. La solicitud se enviará al entorno de pruebas de la automotora.</p>
+        <p>Dejanos tus datos y tu consulta. Registraremos tu solicitud junto con los detalles de la simulación.</p>
     </div>
 </section>
 

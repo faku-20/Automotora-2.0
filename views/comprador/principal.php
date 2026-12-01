@@ -12,7 +12,7 @@ require __DIR__ . "/../layouts/header.php";
 ?>
 <section class="hero-panel buyer-hero">
     <p class="eyebrow">Catálogo y financiación</p>
-    <h1>Elegí un vehículo y revisá sus cuotas antes de consultar.</h1>
+    <h1>Elegí un vehículo y revisá sus cuotas antes de consultar</h1>
     <p>Compará las opciones disponibles y conocé el detalle estimado de la financiación.</p><a class="button button-primary" href="index.php?ruta=catalogo">Explorar vehículos</a>
 </section>
 <section class="buyer-overview" aria-label="Resumen del catálogo">

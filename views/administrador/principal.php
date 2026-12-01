@@ -19,7 +19,7 @@ require __DIR__ . "/../layouts/header.php";
 ?>
 <section class="hero-panel" aria-labelledby="admin-title">
     <p class="eyebrow">Administración</p>
-    <h1 id="admin-title">Gestión clara para cada vehículo.</h1>
+    <h1 id="admin-title">Inventario y financiación de la automotora</h1>
     <p>Centralizá el inventario y la financiación de la automotora desde un mismo lugar.</p>
     <a class="button button-primary" href="index.php?ruta=auto-cargar">Cargar automóvil</a>
 </section>

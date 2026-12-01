@@ -1,4 +1,14 @@
 document.addEventListener("DOMContentLoaded", () => {
+  const navToggle = document.querySelector("[data-nav-toggle]");
+  const primaryNav = document.querySelector("[data-primary-nav]");
+  if (navToggle && primaryNav) {
+    navToggle.addEventListener("click", () => {
+      const abierto = primaryNav.classList.toggle("is-open");
+      navToggle.setAttribute("aria-expanded", String(abierto));
+      navToggle.textContent = abierto ? "Cerrar" : "Menú";
+    });
+  }
+
   document.querySelectorAll("input[data-image-preview]").forEach((input) => {
     input.addEventListener("change", () => {
       const archivo = input.files?.[0];

@@ -12,7 +12,7 @@ require __DIR__ . "/../layouts/header.php";
 <section class="login-shell" aria-labelledby="login-title">
     <div class="login-intro">
         <p class="eyebrow">Automotora 2.0</p>
-        <h1 id="login-title">Inventario y financiación, en un mismo lugar.</h1>
+        <h1 id="login-title">Inventario y financiación, en un mismo lugar</h1>
         <p>Ingresá para gestionar los vehículos o revisar opciones de financiación antes de hacer una consulta.</p>
     </div>
     <div class="auth-card">
