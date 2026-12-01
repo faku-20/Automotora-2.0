@@ -9,6 +9,9 @@
  * @var string $csrfLogout
  * @var string $csrfUsuarioDefecto
  * @var string $mensaje
+ * @var int $totalVehiculos
+ * @var float $valorInventario
+ * @var float|null $tasaMensual
  */
 $tituloPagina = "Panel de administración";
 $seccionActual = "admin";
@@ -20,6 +23,16 @@ require __DIR__ . "/../layouts/header.php";
     <p>Centralizá el inventario y la financiación de la automotora desde un mismo lugar.</p>
     <a class="button button-primary" href="index.php?ruta=auto-cargar">Cargar automóvil</a>
 </section>
+<section class="dashboard-stats" aria-label="Resumen del inventario">
+    <article><span>Vehículos</span><strong><?= $totalVehiculos ?></strong><small>en inventario</small></article>
+    <article><span>Valor publicado</span><strong>US$ <?= number_format($valorInventario, 0, ',', '.') ?></strong><small>suma de precios actuales</small></article>
+    <article><span>Tasa mensual</span><strong><?= $tasaMensual === null ? '—' : number_format($tasaMensual, 2, ',', '.') . '%' ?></strong><small>préstamos de la automotora</small></article>
+</section>
+<?php if (!empty($mensaje)): ?>
+    <div class="alert alert-success" role="status">
+        <?= htmlspecialchars($mensaje, ENT_QUOTES, 'UTF-8') ?>
+    </div>
+<?php endif; ?>
 <section class="dashboard-grid" aria-label="Accesos de administración">
     <a class="action-card" href="index.php?ruta=autos"><span class="card-index">01</span>
         <h2>Vehículos</h2>
@@ -37,34 +50,10 @@ require __DIR__ . "/../layouts/header.php";
         <h2>Mi perfil</h2>
         <p>Revisá tus datos personales y seguridad.</p><span class="card-link">Administrar cuenta</span>
     </a>
-    <form
-    class="action-card action-card-default-buyer"
-    action="index.php?ruta=usuario-default-cargar"
-    method="POST"
->
-    <input
-        type="hidden"
-        name="csrf_token"
-        value="<?= htmlspecialchars($csrfUsuarioDefecto, ENT_QUOTES, 'UTF-8') ?>"
-    >
-
-    <span class="card-index">05</span>
-
-    <h2>Comprador predeterminado</h2>
-
-    <p>
-        Registrá un comprador de prueba si todavía
-        no existe en la base de datos.
-    </p>
-
-    <button class="button button-primary" type="submit">
-        Cargar comprador
-    </button>
-</form>
 </section>
-<?php if (!empty($mensaje)): ?>
-    <p role="status">
-        <?= htmlspecialchars($mensaje, ENT_QUOTES, 'UTF-8') ?>
-    </p>
-<?php endif; ?>
+<form class="admin-utility" action="index.php?ruta=usuario-default-cargar" method="POST">
+    <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($csrfUsuarioDefecto, ENT_QUOTES, 'UTF-8') ?>">
+    <p>Entorno de demostración: registrá un comprador de prueba sólo si todavía no existe.</p>
+    <button class="button button-secondary" type="submit">Crear comprador de prueba</button>
+</form>
 <?php require __DIR__ . "/../layouts/footer.php"; ?>

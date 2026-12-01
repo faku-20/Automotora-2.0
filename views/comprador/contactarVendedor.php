@@ -24,18 +24,19 @@ require __DIR__ . "/../layouts/header.php";
 <?php if ($contactoEnviado): ?>
     <section class="content-card form-card contact-card" role="status">
         <div class="eyebrow">Solicitud registrada</div>
-        <h2>¡Tu solicitud fue enviada correctamente!</h2>
-        <p>La automotora recibió el mensaje en el entorno de pruebas de Mailtrap.</p>
+        <h2>Tu solicitud fue enviada</h2>
+        <p>La consulta y los detalles de tu simulación quedaron registrados para seguimiento.</p>
         <a class="button button-primary" href="index.php?ruta=catalogo">Volver al catálogo</a>
     </section>
 <?php else: ?>
     <div class="contact-layout">
         <section class="content-card contact-summary">
+            <?php if (!empty($simulacion['auto']['imagen_url'])): ?><img class="contact-vehicle-image" src="<?= htmlspecialchars((string) $simulacion['auto']['imagen_url'], ENT_QUOTES, 'UTF-8') ?>" alt="<?= htmlspecialchars((string) $simulacion['auto']['marca'] . ' ' . (string) $simulacion['auto']['modelo'], ENT_QUOTES, 'UTF-8') ?>"><?php endif; ?>
             <p class="eyebrow">Tu simulación</p>
             <h2><?= htmlspecialchars($simulacion["auto"]["marca"] . " " . $simulacion["auto"]["modelo"], ENT_QUOTES, "UTF-8") ?>
             </h2>
             <p><?= (int) $simulacion["auto"]["anio"] ?> ·
-                $<?= number_format((float) $simulacion["auto"]["precio"], 2, ',', '.') ?></p>
+                US$ <?= number_format((float) $simulacion["auto"]["precio"], 2, ',', '.') ?></p>
             <dl class="result-list">
                 <div>
                     <dt>Método de pago</dt>
@@ -44,16 +45,16 @@ require __DIR__ . "/../layouts/header.php";
                 </div>
                 <div>
                     <dt>Entrega inicial</dt>
-                    <dd>$<?= number_format((float) $simulacion["entrega"], 2, ',', '.') ?></dd>
+                    <dd>US$ <?= number_format((float) $simulacion["entrega"], 2, ',', '.') ?></dd>
                 </div>
                 <div>
                     <dt>Cuotas</dt>
                     <dd><?= (int) $simulacion["cuotas"] ?> de
-                        $<?= number_format((float) $simulacion["valor_cuota"], 2, ',', '.') ?></dd>
+                        US$ <?= number_format((float) $simulacion["valor_cuota"], 2, ',', '.') ?></dd>
                 </div>
                 <div>
                     <dt>Total estimado</dt>
-                    <dd>$<?= number_format((float) $simulacion["total_compra"], 2, ',', '.') ?></dd>
+                    <dd>US$ <?= number_format((float) $simulacion["total_compra"], 2, ',', '.') ?></dd>
                 </div>
             </dl>
             <p class="result-note">La información de esta simulación se incluirá en el correo.</p>

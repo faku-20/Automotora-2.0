@@ -10,6 +10,11 @@ class CompradorController
     {
         requiereRol("comprador");
         $csrfLogout = tokenCsrf("csrf_logout");
+        $auto = new Auto();
+        $autos = $auto->listarAutos();
+        usort($autos, static fn(array $a, array $b): int => (int) $b["anio"] <=> (int) $a["anio"]);
+        $totalVehiculos = count($autos);
+        $vehiculoDestacado = $autos[0] ?? null;
         require __DIR__ . "/../views/comprador/principal.php";
     }
 
@@ -19,6 +24,44 @@ class CompradorController
         $csrfLogout = tokenCsrf("csrf_logout");
         $auto = new Auto();
         $autos = $auto->listarAutos();
+
+        $busqueda = $_GET["q"] ?? "";
+        $marcaSeleccionada = $_GET["marca"] ?? "";
+        $anioMinimo = $_GET["anio_min"] ?? "";
+        $orden = $_GET["orden"] ?? "recientes";
+
+        $busqueda = is_string($busqueda) ? trim($busqueda) : "";
+        $marcaSeleccionada = is_string($marcaSeleccionada) ? trim($marcaSeleccionada) : "";
+        $anioMinimo = is_string($anioMinimo) && ctype_digit($anioMinimo) ? (int) $anioMinimo : 0;
+        $ordenesPermitidos = ["recientes", "precio_asc", "precio_desc", "kilometros_asc"];
+        $orden = is_string($orden) && in_array($orden, $ordenesPermitidos, true) ? $orden : "recientes";
+
+        $marcas = array_values(array_unique(array_map(static fn(array $vehiculo): string => (string) $vehiculo["marca"], $autos)));
+        natcasesort($marcas);
+        $marcas = array_values($marcas);
+
+        $autos = array_values(array_filter($autos, static function (array $vehiculo) use ($busqueda, $marcaSeleccionada, $anioMinimo): bool {
+            $texto = strtolower((string) $vehiculo["marca"] . " " . (string) $vehiculo["modelo"] . " " . (string) $vehiculo["color"]);
+            return ($busqueda === "" || str_contains($texto, strtolower($busqueda)))
+                && ($marcaSeleccionada === "" || (string) $vehiculo["marca"] === $marcaSeleccionada)
+                && ($anioMinimo === 0 || (int) $vehiculo["anio"] >= $anioMinimo);
+        }));
+
+        usort($autos, static function (array $a, array $b) use ($orden): int {
+            return match ($orden) {
+                "precio_asc" => (float) $a["precio"] <=> (float) $b["precio"],
+                "precio_desc" => (float) $b["precio"] <=> (float) $a["precio"],
+                "kilometros_asc" => (int) $a["kilometros"] <=> (int) $b["kilometros"],
+                default => (int) $b["anio"] <=> (int) $a["anio"],
+            };
+        });
+
+        $filtros = [
+            "q" => $busqueda,
+            "marca" => $marcaSeleccionada,
+            "anio_min" => $anioMinimo,
+            "orden" => $orden,
+        ];
         require __DIR__ . "/../views/comprador/listarAutos.php";
     }
 
@@ -138,6 +181,7 @@ class CompradorController
                         "modelo" => (string) $vehiculo["modelo"],
                         "anio" => (int) $vehiculo["anio"],
                         "precio" => $precio,
+                    "imagen_url" => isset($vehiculo["imagen_url"]) ? (string) $vehiculo["imagen_url"] : "",
                     ],
                     "metodo_pago" => $metodoPago,
                     "entrega" => $entrega,

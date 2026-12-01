@@ -16,6 +16,7 @@ $rolNavegacion = App::obtener(App::USUARIO_ROL, "");
 </head>
 
 <body>
+    <a class="skip-link" href="#contenido">Saltar al contenido</a>
     <?php if ($rolNavegacion !== ""): ?>
         <header class="site-header">
             <a class="brand" href="index.php?ruta=<?= $rolNavegacion === "administrador" ? "admin" : "comprador" ?>">
@@ -41,4 +42,4 @@ $rolNavegacion = App::obtener(App::USUARIO_ROL, "");
             </div>
         </header>
     <?php endif; ?>
-    <main class="site-main <?= $rolNavegacion === "" ? "login-main" : "" ?>">
+    <main id="contenido" class="site-main <?= $rolNavegacion === "" ? "login-main" : "" ?>">

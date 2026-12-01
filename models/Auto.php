@@ -5,6 +5,7 @@ class Auto
 {
     //preguntar si no lleva el atributo
     private $conexion;
+    private ?bool $admiteImagen = null;
     public function __construct()
     {
         $db = new Conexion();
@@ -30,11 +31,18 @@ class Auto
         return $datos;
     }
 
-    public function cargarAuto($administrador_id, $marca, $modelo, $anio, $color, $kilometros, $precio)
+    public function cargarAuto($administrador_id, $marca, $modelo, $anio, $color, $kilometros, $precio, $imagenUrl)
     {
-        $sql = "INSERT INTO autos (administrador_id, marca, modelo, anio, color, kilometros, precio) VALUES (?, ?, ?, ?, ?, ?, ?)";
+        $conImagen = $this->admiteImagen();
+        $sql = $conImagen
+            ? "INSERT INTO autos (administrador_id, marca, modelo, anio, color, kilometros, precio, imagen_url) VALUES (?, ?, ?, ?, ?, ?, ?, ?)"
+            : "INSERT INTO autos (administrador_id, marca, modelo, anio, color, kilometros, precio) VALUES (?, ?, ?, ?, ?, ?, ?)";
         $consulta = $this->conexion->prepare($sql);
-        $consulta->bind_param("issisid", $administrador_id, $marca, $modelo, $anio, $color, $kilometros, $precio);
+        if ($conImagen) {
+            $consulta->bind_param("issisids", $administrador_id, $marca, $modelo, $anio, $color, $kilometros, $precio, $imagenUrl);
+        } else {
+            $consulta->bind_param("issisid", $administrador_id, $marca, $modelo, $anio, $color, $kilometros, $precio);
+        }
         $resultado = $consulta->execute();
         $consulta->close();
         return $resultado;
@@ -52,12 +60,18 @@ class Auto
         return $datos;
     }
 
-    public function modificarAuto($id, $marca, $modelo, $anio, $color, $kilometros, $precio)
+    public function modificarAuto($id, $marca, $modelo, $anio, $color, $kilometros, $precio, $imagenUrl)
     {
-        $sql = "UPDATE autos
-        SET marca = ?, modelo = ?, anio = ?, color = ?, kilometros = ?, precio = ? WHERE id = ?";
+        $conImagen = $this->admiteImagen();
+        $sql = $conImagen
+            ? "UPDATE autos SET marca = ?, modelo = ?, anio = ?, color = ?, kilometros = ?, precio = ?, imagen_url = ? WHERE id = ?"
+            : "UPDATE autos SET marca = ?, modelo = ?, anio = ?, color = ?, kilometros = ?, precio = ? WHERE id = ?";
         $consulta = $this->conexion->prepare($sql);
-        $consulta->bind_param("ssisidi", $marca, $modelo, $anio, $color, $kilometros, $precio, $id);
+        if ($conImagen) {
+            $consulta->bind_param("ssisidsi", $marca, $modelo, $anio, $color, $kilometros, $precio, $imagenUrl, $id);
+        } else {
+            $consulta->bind_param("ssisidi", $marca, $modelo, $anio, $color, $kilometros, $precio, $id);
+        }
         $resultado = $consulta->execute();
         $consulta->close();
         return $resultado;
@@ -77,5 +91,23 @@ class Auto
         $consulta->close();
         //retornamos el resultado
         return $resultado;
+    }
+
+    public function soportaImagenes(): bool
+    {
+        return $this->admiteImagen();
+    }
+
+    private function admiteImagen(): bool
+    {
+        if ($this->admiteImagen !== null) {
+            return $this->admiteImagen;
+        }
+
+        $resultado = $this->conexion->query("SHOW COLUMNS FROM autos LIKE 'imagen_url'");
+        $this->admiteImagen = $resultado->num_rows === 1;
+        $resultado->free();
+
+        return $this->admiteImagen;
     }
 }

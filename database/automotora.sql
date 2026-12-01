@@ -165,6 +165,7 @@ CREATE TABLE IF NOT EXISTS `autos` (
   `color` varchar(50) NOT NULL,
   `kilometros` int(11) NOT NULL,
   `precio` decimal(12,2) NOT NULL,
+  `imagen_url` varchar(2048) DEFAULT NULL,
   PRIMARY KEY (`id`),
   KEY `idx_autos_admin` (`administrador_id`),
   KEY `idx_autos_marca_modelo` (`marca`,`modelo`),

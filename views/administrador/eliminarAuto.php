@@ -13,7 +13,7 @@
  * La confirmación previa se pide con JavaScript (data-confirm-delete en script.js).
  */
 ?>
-<form action="index.php?ruta=auto-eliminar" method="POST" data-confirm-delete>
+<form action="index.php?ruta=auto-eliminar" method="POST" data-confirm-delete data-vehicle="<?= htmlspecialchars((string) $autito['marca'] . ' ' . (string) $autito['modelo'], ENT_QUOTES, 'UTF-8') ?>">
     <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($csrfToken, ENT_QUOTES, "UTF-8") ?>">
     <input type="hidden" name="id" value="<?= (int) $autito["id"] ?>">
     <button class="button button-small button-danger" type="submit">Eliminar</button>

@@ -32,8 +32,9 @@ require __DIR__ . "/../layouts/header.php";
     <p>Configurá una alternativa y conocé el detalle estimado de tu compra.</p>
 </section>
 <section class="simulator-grid">
-    <article class="vehicle-sheet"><span class="vehicle-monogram large"
-            aria-hidden="true"><?= htmlspecialchars(mb_strtoupper(mb_substr((string) $vehiculo["marca"], 0, 1)), ENT_QUOTES, "UTF-8") ?></span>
+    <article class="vehicle-sheet"><div class="vehicle-sheet-image <?= !empty($vehiculo['imagen_url']) ? 'has-image' : '' ?>" aria-hidden="true">
+            <?php if (!empty($vehiculo['imagen_url'])): ?><img src="<?= htmlspecialchars((string) $vehiculo['imagen_url'], ENT_QUOTES, 'UTF-8') ?>" alt=""><?php endif; ?>
+        </div>
         <p class="eyebrow">Vehículo seleccionado</p>
         <h2><?= htmlspecialchars($vehiculo["marca"], ENT_QUOTES, "UTF-8") ?>
             <?= htmlspecialchars($vehiculo["modelo"], ENT_QUOTES, "UTF-8") ?>
@@ -50,29 +51,26 @@ require __DIR__ . "/../layouts/header.php";
             </div>
             <div>
                 <dt>Precio</dt>
-                <dd>$<?= number_format($precio, 2, ',', '.') ?></dd>
+                <dd>US$ <?= number_format($precio, 2, ',', '.') ?></dd>
             </div>
         </dl>
     </article>
-    <section class="simulator-workspace">
+    <section class="simulator-workspace <?= $simulacionRealizada ? 'has-result' : '' ?>">
+        <?php if ($simulacionRealizada): ?><details class="recalculate-details"><summary>Modificar condiciones</summary><?php endif; ?>
         <div class="content-card form-card simulation-form">
             <p class="eyebrow">Financiación</p>
             <h2>Definí las condiciones</h2>
-            <form class="form-grid simulator-form-grid" action="index.php?ruta=simular-compra&amp;id=<?= (int) $id ?>"
-                method="POST">
+            <form class="form-grid simulator-form-grid" action="index.php?ruta=simular-compra&amp;id=<?= (int) $id ?>" method="POST" data-finance-form data-precio="<?= htmlspecialchars((string) $precio, ENT_QUOTES, 'UTF-8') ?>" data-tasa="<?= htmlspecialchars((string) $tasaMensual, ENT_QUOTES, 'UTF-8') ?>">
 
                 <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($csrfToken, ENT_QUOTES, "UTF-8") ?>">
 
                 <input type="hidden" name="formulario_id"
                     value="<?= htmlspecialchars($formularioId, ENT_QUOTES, "UTF-8") ?>">
-                <div class="field-group field-full"><label for="metodo_pago">Método de pago</label><select
-                        name="metodo_pago" id="metodo_pago" required>
-                        <option value="tarjeta" <?= $metodoPago === "tarjeta" ? "selected" : "" ?>>Tarjeta de crédito
-                            (hasta 12 cuotas sin recargo)</option>
-                        <option value="prestamo" <?= $metodoPago === "prestamo" ? "selected" : "" ?>>Préstamo de la
-                            automotora (hasta 100 cuotas)</option>
-                    </select></div>
-                <div class="field-group"><label for="entrega">Entrega inicial</label><input type="number" name="entrega"
+                <fieldset class="payment-options field-full"><legend>Método de pago</legend>
+                    <label class="payment-option"><input type="radio" name="metodo_pago" value="tarjeta" <?= $metodoPago === "tarjeta" ? "checked" : "" ?>><strong>Tarjeta de crédito</strong><span>Hasta 12 cuotas sin recargo</span></label>
+                    <label class="payment-option"><input type="radio" name="metodo_pago" value="prestamo" <?= $metodoPago === "prestamo" ? "checked" : "" ?>><strong>Préstamo de la automotora</strong><span>Hasta 100 cuotas con interés mensual</span></label>
+                </fieldset>
+                <div class="field-group"><label for="entrega">Entrega inicial</label><input type="number" name="entrega" inputmode="decimal"
                         id="entrega" min="0" max="<?= htmlspecialchars((string) $precio, ENT_QUOTES, "UTF-8") ?>"
                         step="0.01"
                         value="<?= htmlspecialchars(is_scalar($entregaIngresada) ? (string) $entregaIngresada : "", ENT_QUOTES, "UTF-8") ?>"
@@ -82,23 +80,26 @@ require __DIR__ . "/../layouts/header.php";
                         max="<?= $metodoPago === "tarjeta" ? CUOTAS_MAX_TARJETA : CUOTAS_MAX_PRESTAMO ?>"
                         value="<?= htmlspecialchars(is_scalar($cuotasIngresadas) ? (string) $cuotasIngresadas : "", ENT_QUOTES, "UTF-8") ?>"
                         required></div>
-                <p id="informacion_financiacion" class="form-help field-full"></p>
+                <p id="informacion_financiacion" class="form-help field-full" aria-live="polite"></p>
                 <p id="tasa_financiacion" class="form-help field-full">
                     Tasa de interés mensual del préstamo:
                     <strong><?= number_format($tasaMensual, 2, ',', '.') ?>%</strong>
                 </p>
-                <div class="form-actions field-full"><button class="button button-primary" type="submit">Calcular
-                        simulación</button></div>
+                <div class="finance-preview field-full"><span>Cuota estimada</span><output id="cuota_estimada" aria-live="polite">Completá los datos</output>
+                    <div class="finance-preview-details"><span>Total estimado <output id="total_estimado">—</output></span><span>Intereses <output id="intereses_estimados">—</output></span></div>
+                </div>
+                <div class="form-actions field-full"><button class="button button-primary" type="submit">Ver cuota estimada</button></div>
             </form>
         </div>
+        <?php if ($simulacionRealizada): ?></details><?php endif; ?>
         <?php if ($error !== ""): ?>
             <div class="alert alert-error" role="alert"><?= htmlspecialchars($error, ENT_QUOTES, "UTF-8") ?></div>
         <?php endif; ?>
         <?php if ($simulacionRealizada): ?>
-            <section class="simulation-result" aria-live="polite">
+            <section id="resultado-simulacion" class="simulation-result" aria-live="polite" tabindex="-1">
                 <p class="eyebrow">Resultado de la simulación</p>
                 <div class="monthly-payment"><span>Valor de cada
-                        cuota</span><strong>$<?= number_format($valorCuota, 2, ',', '.') ?></strong></div>
+                        cuota</span><strong>US$ <?= number_format($valorCuota, 2, ',', '.') ?></strong></div>
                 <dl class="result-list">
                     <div>
                         <dt>Método de pago</dt>
@@ -106,11 +107,11 @@ require __DIR__ . "/../layouts/header.php";
                     </div>
                     <div>
                         <dt>Entrega inicial</dt>
-                        <dd>$<?= number_format($entrega, 2, ',', '.') ?></dd>
+                        <dd>US$ <?= number_format($entrega, 2, ',', '.') ?></dd>
                     </div>
                     <div>
                         <dt>Saldo financiado</dt>
-                        <dd>$<?= number_format($saldo, 2, ',', '.') ?></dd>
+                        <dd>US$ <?= number_format($saldo, 2, ',', '.') ?></dd>
                     </div>
                     <div>
                         <dt>Cuotas / tasa mensual</dt>
@@ -120,11 +121,11 @@ require __DIR__ . "/../layouts/header.php";
                     </div>
                     <div>
                         <dt>Total de intereses</dt>
-                        <dd>$<?= number_format($totalIntereses, 2, ',', '.') ?></dd>
+                        <dd>US$ <?= number_format($totalIntereses, 2, ',', '.') ?></dd>
                     </div>
                     <div>
                         <dt>Total de la compra</dt>
-                        <dd>$<?= number_format($totalCompra, 2, ',', '.') ?></dd>
+                        <dd>US$ <?= number_format($totalCompra, 2, ',', '.') ?></dd>
                     </div>
                 </dl>
                 <p class="result-note">Esta es una simulación orientativa, no una oferta de crédito.</p>

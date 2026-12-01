@@ -11,11 +11,12 @@ Aplicación de gestión de automotora desarrollada con PHP puro, MySQLi, HTML, C
 ## Puesta en marcha
 
 1. Importar `database/automotora.sql` en MariaDB/MySQL (el script crea la base `automotora`; ejecutarlo sobre una base vacía).
+   Si la base ya existía, ejecutar también `database/migraciones/20261201_agregar_imagen_autos.sql` para habilitar las fotos opcionales de cada vehículo.
 2. Copiar `.env.example` a `.env` y completar los datos de la base de datos (`DB_HOST`, `DB_USER`, `DB_PASSWORD`, `DB_NAME`, `DB_PORT`).
 3. Desde la raíz del proyecto:
 
    ```bash
-   php -S localhost:3000 -t public
+   php -d upload_max_filesize=5M -d post_max_size=6M -S localhost:3000 -t public
    ```
 
 4. Abrir <http://localhost:3000>.
@@ -42,6 +43,10 @@ public/       Único directorio web: index.php, css/ y js/
 database/     Script SQL de estructura y datos de prueba
 scripts/      Utilidades de desarrollo
 ```
+
+## Fotos de vehículos
+
+El administrador puede cargar fotos JPG, PNG o WebP de hasta 5 MB. Se guardan con un nombre aleatorio en `public/uploads/autos/`; asegurate de que el usuario del servidor web pueda escribir en esa carpeta. Para el servidor local, iniciar PHP con `-d upload_max_filesize=5M -d post_max_size=6M` aplica el límite de 5 MB; en producción, configurá los límites equivalentes en PHP-FPM o Apache.
 
 `public/index.php` es el único punto de entrada HTTP. El parámetro `ruta` se valida contra una lista cerrada y las escrituras sólo aceptan POST.
 
