@@ -265,8 +265,8 @@ class AdministradorController
         if ($marca === "" || $modelo === "" || $anio === "" || $color === "" || $kilometros === "" || $precio === "") {
             return "Todos los campos son obligatorios.";
         }
-        if (filter_var($anio, FILTER_VALIDATE_INT) === false || (int) $anio < 1886 || (int) $anio > $anioActual) {
-            return "El año debe estar entre 1886 y " . $anioActual . ".";
+        if (filter_var($anio, FILTER_VALIDATE_INT) === false || (int) $anio < ANIO_MINIMO_AUTO || (int) $anio > $anioActual) {
+            return "El año debe estar entre " . ANIO_MINIMO_AUTO . " y " . $anioActual . ".";
         }
         if (filter_var($kilometros, FILTER_VALIDATE_INT) === false || (int) $kilometros < 0) {
             return "Los kilómetros deben ser un entero mayor o igual a cero.";

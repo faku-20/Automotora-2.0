@@ -38,12 +38,7 @@ require __DIR__ . "/../layouts/header.php";
     </div>
     <div class="field-group">
         <label for="anio_min">Desde el año</label>
-        <select id="anio_min" name="anio_min">
-            <option value="">Cualquiera</option>
-            <?php for ($anio = (int) date('Y'); $anio >= ANIO_MINIMO_AUTO; $anio--): ?>
-                <option value="<?= $anio ?>" <?= $filtros['anio_min'] === $anio ? 'selected' : '' ?>><?= $anio ?></option>
-            <?php endfor; ?>
-        </select>
+        <input id="anio_min" name="anio_min" type="number" min="<?= ANIO_MINIMO_AUTO ?>" max="<?= (int) date('Y') ?>" step="1" inputmode="numeric" value="<?= $filtros['anio_min'] === 0 ? '' : $filtros['anio_min'] ?>" placeholder="Cualquiera">
     </div>
     <div class="field-group">
         <label for="orden">Ordenar</label>
