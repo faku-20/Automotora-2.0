@@ -10,7 +10,7 @@ final class App
     public const MENSAJE = "mensaje";
     public const ERROR_LOGIN = "error_login";
     public const SIMULACION_CONTACTO = "simulacion_contacto";
-
+    public const FORMULARIOS_SIMULACION = "formularios_simulacion";
     private function __construct()
     {
     }

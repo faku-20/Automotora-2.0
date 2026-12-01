@@ -46,6 +46,23 @@ class CompradorController
         }
 
         $precio = (float) $vehiculo["precio"];
+
+        $formularios = App::obtener(App::FORMULARIOS_SIMULACION, []);
+        $simulaciones = App::obtener(App::SIMULACION_CONTACTO, []);
+
+        $formularioRecibido = $_POST["formulario_id"] ?? "";
+
+        $condiciones = null;
+
+        if (
+            is_string($formularioRecibido)
+            && isset($formularios[$formularioRecibido])
+        ) {
+            $condiciones = $formularios[$formularioRecibido];
+        }
+
+        $formularioId = bin2hex(random_bytes(16));
+
         $error = "";
         $simulacionRealizada = false;
         $metodoPago = $_POST["metodo_pago"] ?? "tarjeta";
@@ -59,12 +76,25 @@ class CompradorController
         $totalIntereses = 0.0;
         $totalCompra = 0.0;
         $csrfToken = tokenCsrf("csrf_simulacion");
-        // Cada nueva visita o intento de simulación invalida una simulación anterior.
-        App::eliminar(App::SIMULACION_CONTACTO);
 
         if ($_SERVER["REQUEST_METHOD"] === "POST") {
             if (!csrfValido("csrf_simulacion", $_POST["csrf_token"] ?? null)) {
                 $error = "Solicitud no válida.";
+            } elseif (
+                $condiciones === null
+                || $condiciones["auto_id"] !== $id
+            ) {
+                $error = "La simulación venció o no es válida. Revisá las condiciones y volvé a intentarlo.";
+
+            } elseif ($condiciones["precio"] !== $precio) {
+                $error = "El precio del vehículo ha cambiado. Revisá las condiciones actualizadas antes de continuar.";
+
+            } elseif (
+                $metodoPago === "prestamo"
+                && $condiciones["tasa"] !== $tasaMensual
+            ) {
+                $error = "La tasa de financiación ha cambiado. Revisá la nueva tasa antes de continuar.";
+
             } elseif (!is_string($metodoPago) || !in_array($metodoPago, ["tarjeta", "prestamo"], true)) {
                 $error = "Seleccioná un método de pago válido.";
             } elseif (
@@ -101,7 +131,7 @@ class CompradorController
 
                 // Guardamos en sesión los datos de esta simulación para usarlos
                 // al abrir el formulario de contacto, sin confiar en datos del navegador.
-                App::guardar(App::SIMULACION_CONTACTO, [
+                $simulaciones[$formularioId] = [
                     "auto" => [
                         "id" => (int) $vehiculo["id"],
                         "marca" => (string) $vehiculo["marca"],
@@ -116,9 +146,24 @@ class CompradorController
                     "valor_cuota" => $valorCuota,
                     "total_intereses" => $totalIntereses,
                     "total_compra" => $totalCompra,
-                ]);
+                ];
+
+                // Conservar las últimas 20 simulaciones realizadas.
+                $simulaciones = array_slice($simulaciones, -20, null, true);
+
+                App::guardar(App::SIMULACION_CONTACTO, $simulaciones);
             }
         }
+        $formularios[$formularioId] = [
+            "auto_id" => $id,
+            "precio" => $precio,
+            "tasa" => $tasaMensual,
+        ];
+
+        // Conservar únicamente los últimos 20 formularios.
+        $formularios = array_slice($formularios, -20, null, true);
+
+        App::guardar(App::FORMULARIOS_SIMULACION, $formularios);
 
         require __DIR__ . "/../views/comprador/simularCompra.php";
     }

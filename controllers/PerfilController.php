@@ -42,6 +42,11 @@ class PerfilController
                     $error = "El nombre y el apellido son obligatorios.";
                 } elseif (mb_strlen($nombre) > 100 || mb_strlen($apellido) > 100) {
                     $error = "El nombre o apellido es demasiado largo.";
+                } elseif (
+                    !preg_match("/^\p{L}+(?:[ '\-]\p{L}+)*$/u", $nombre)
+                    || !preg_match("/^\p{L}+(?:[ '\-]\p{L}+)*$/u", $apellido)
+                ) {
+                    $error = "El nombre o apellido contiene caracteres no permitidos.";
                 } elseif ($nuevaClave !== "" && strlen($nuevaClave) < 8) {
                     $error = "La nueva contraseña debe tener al menos 8 caracteres.";
                 } elseif ($nuevaClave !== "" && !password_verify($claveActual, $datos["password"])) {
